@@ -85,6 +85,8 @@ class RunOpenSpeedTest
                 'ping' => $ping,
                 'download' => $downloadRate,
                 'upload' => $uploadRate,
+                'download_bytes' => $downloadBytes,
+                'upload_bytes' => $uploadBytes,
                 'data' => [
                     'type' => 'openspeedtest',
                     'server' => ['name' => $baseUrl, 'url' => $baseUrl],
