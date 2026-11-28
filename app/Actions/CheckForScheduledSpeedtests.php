@@ -3,6 +3,7 @@
 namespace App\Actions;
 
 use App\Actions\Ookla\RunSpeedtest;
+use App\Actions\OpenSpeedTest\RunOpenSpeedTest;
 use Cron\CronExpression;
 use Lorisleiva\Actions\Concerns\AsAction;
 
@@ -14,19 +15,21 @@ class CheckForScheduledSpeedtests
     {
         $schedule = config('speedtest.schedule');
 
-        if (blank($schedule) || $schedule === false) {
-            return;
+        if (filled($schedule) && $schedule !== false) {
+            RunSpeedtest::runIf(
+                $this->isSpeedtestDue(schedule: $schedule),
+                scheduled: true,
+            );
         }
 
-        RunSpeedtest::runIf(
-            $this->isSpeedtestDue(schedule: $schedule),
-            scheduled: true,
-        );
+        $openSpeedTestSchedule = config('speedtest.openspeedtest.schedule');
+        if (filled(config('speedtest.openspeedtest.url')) && filled($openSpeedTestSchedule)) {
+            if ($this->isSpeedtestDue(schedule: $openSpeedTestSchedule)) {
+                app(RunOpenSpeedTest::class)->handle(scheduled: true);
+            }
+        }
     }
 
-    /**
-     * Assess if a speedtest is due to run based on the schedule.
-     */
     private function isSpeedtestDue(string $schedule): bool
     {
         $cron = new CronExpression($schedule);
