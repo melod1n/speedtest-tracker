@@ -1,15 +1,15 @@
 <?php
 
-use App\\Actions\\OpenSpeedTest\\RunOpenSpeedTest;
-use App\\Enums\\ResultService;
-use App\\Events\\SpeedtestCompleted;
-use App\\Events\\SpeedtestFailed;
-use App\\Events\\SpeedtestRunning;
-use App\\Models\\Result;
-use Illuminate\\Foundation\\Testing\\RefreshDatabase;
-use Illuminate\\Http\\Client\\Request;
-use Illuminate\\Support\\Facades\\Event;
-use Illuminate\\Support\\Facades\\Http;
+use App\Actions\OpenSpeedTest\RunOpenSpeedTest;
+use App\Enums\ResultService;
+use App\Events\SpeedtestCompleted;
+use App\Events\SpeedtestFailed;
+use App\Events\SpeedtestRunning;
+use App\Models\Result;
+use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\Request;
+use Illuminate\Support\Facades\Event;
+use Illuminate\Support\Facades\Http;
 
 uses(RefreshDatabase::class);
 
