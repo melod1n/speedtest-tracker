@@ -3,16 +3,18 @@
 namespace App\Http\Controllers\Api\V1;
 
 use App\Actions\Ookla\RunSpeedtest as RunSpeedtestAction;
+use App\Actions\OpenSpeedTest\RunOpenSpeedTest;
 use App\Http\Resources\V1\ResultResource;
 use Illuminate\Http\Request;
 use Illuminate\Http\Response;
 use Illuminate\Support\Facades\Validator;
+use Throwable;
 
 class SpeedtestController extends ApiController
 {
     /**
      * POST /api/v1/speedtests/run
-     * Run a new Ookla speedtest.
+     * Run a new speedtest. Ookla remains the default engine.
      */
     public function __invoke(Request $request)
     {
@@ -26,6 +28,7 @@ class SpeedtestController extends ApiController
 
         $validator = Validator::make($request->all(), [
             'server_id' => 'sometimes|integer',
+            'engine' => 'sometimes|in:ookla,openspeedtest',
         ]);
 
         if ($validator->fails()) {
@@ -33,6 +36,27 @@ class SpeedtestController extends ApiController
                 data: $validator->errors(),
                 message: 'Validation failed.',
                 code: Response::HTTP_UNPROCESSABLE_ENTITY,
+            );
+        }
+
+        if ($request->input('engine', 'ookla') === 'openspeedtest') {
+            try {
+                $result = app(RunOpenSpeedTest::class)->handle(
+                    scheduled: true,
+                    dispatchedBy: $request->user()->id,
+                );
+            } catch (Throwable $e) {
+                return $this->sendResponse(
+                    data: null,
+                    message: 'OpenSpeedTest failed: '.$e->getMessage(),
+                    code: Response::HTTP_BAD_GATEWAY,
+                );
+            }
+
+            return $this->sendResponse(
+                data: new ResultResource($result),
+                message: 'OpenSpeedTest completed.',
+                code: Response::HTTP_CREATED,
             );
         }
 
