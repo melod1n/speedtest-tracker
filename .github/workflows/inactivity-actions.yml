@@ -1,8 +1,6 @@
 name: 'Issue and PR Maintenance'
 
 on:
-  schedule:
-    - cron: '0 0 * * *'   # runs at midnight UTC
   workflow_dispatch:
 
 permissions:

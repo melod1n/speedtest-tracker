@@ -1,8 +1,12 @@
 name: Trigger Docker Image Build
 
 on:
-  release:
-    types: [published]
+  workflow_dispatch:
+    inputs:
+      tag_name:
+        description: Release tag to build
+        required: true
+        type: string
 
 jobs:
   trigger-docker-build:
@@ -24,4 +28,4 @@ jobs:
           token: ${{ steps.generate_token.outputs.token }}
           repository: alexjustesen/docker-speedtest-tracker
           event-type: speedtest-tracker-release
-          client-payload: '{"tag_name": "${{ github.event.release.tag_name }}"}'
+          client-payload: '{"tag_name": "${{ inputs.tag_name }}"}'
